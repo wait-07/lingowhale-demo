@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>语鲸 - 潜入信息深海，带洞见上岸</title>
+  <style>
+    /* ===== 全局重置 ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ===== 1.1 HTML/Body — 文档原值 ===== */
+    html, body {
+      font-family: -apple-system, "PingFang SC", "system-ui", "Helvetica Neue",
+        "Microsoft Yahei", Arial, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.375; /* 原始页面 14px → 19.25px line-height */
+      color: #2d2d2d;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== 1.2 全局背景 ===== */
+    .app-background {
+      background: #efefef;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+    }
+
+    /* ===== Dashboard 布局 ===== */
+    .dashboard-layout {
+      display: flex;
+      height: 100vh;
+      gap: 16px;
+      padding: 12px 16px;
+    }
+
+    /* ===== 三、左侧边栏 ===== */
+
+    /* 3.1 侧边栏容器 */
+    .sidebar {
+      width: 200px;
+      min-width: 200px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      background: transparent;
+    }
+
+    .sidebar-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    /* 3.2 顶部 Logo 行 */
+    .logo-row {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      height: 38px;
+    }
+
+    .logo-link {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+    }
+
+    .logo-link img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .logo-img {
+      width: 38px;
+      height: 38px;
+    }
+
+    .logo-text-img {
+      width: 66px;
+      height: 20px;
+    }
+
+    .pro-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 4px;
+      background: linear-gradient(135deg, #F0C27F 0%, #E8A84C 100%);
+      border-radius: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.5px;
+      line-height: 1.2;
+      align-self: flex-start;
+      margin-top: 2px;
+    }
+
+    /* 3.3 导航链接 */
+    .nav-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 24px; /* gap-6 */
+      padding-top: 4px;
+      width: 100%;
+    }
+
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-group-spaced {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;         /* gap-2 */
+      padding: 10px;    /* p-[10px] */
+      border-radius: 8px; /* rounded-lg */
+      color: #434343;
+      font-size: 14px;  /* text-sm */
+      font-weight: 700; /* 原始页面实际值 */
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color 0.2s;
+      line-height: 19.25px; /* 原始页面实际值 */
+      width: 100%;      /* 原站 w-full */
+    }
+
+    .nav-link:hover {
+      background: #fbfbfb;
+    }
+
+    .nav-link.active {
+      background: #ffffff;
+    }
+
+    /* 导航图标: 每个 20px, 颜色 #434343 */
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      color: #434343;
+    }
+
+    .nav-icon svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    /* 3.4 历史记录区域 */
+    .history-section {
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      font-size: 14px;
+      color: #434343;
+      font-weight: 700;
+      line-height: 19.25px;
+      border-radius: 8px;
+      width: 100%;
+      cursor: pointer;
+    }
+
+    .history-header-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .history-header-icon svg {
+      width: 20px;
+      height: 20px;
+      color: #434343;
+      display: block;
+    }
+
+    .history-list {
+      height: 154px;     /* 文档原值 */
+      padding-right: 16px; /* pr-4 */
+      margin-left: 16px;   /* ml-4 */
+      margin-top: -8px;    /* -mt-2 */
+      overflow: hidden;
+      position: relative;
+    }
+
+    .timeline-bar {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      border-left: 1px solid #d9d9d9;
+    }
+
+    .history-item {
+      height: 28px;          /* 文档原值 */
+      font-size: 12px;       /* text-xs */
+      font-weight: 500;      /* font-medium */
+      color: #7a7b7b;        /* text-secondary */
+      line-height: 18px;     /* 文档原值 */
+      padding: 6px 0 6px 8px; /* py-[6px] pl-2 */
+      border-radius: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .history-item:hover {
+      color: #595959;
+    }
+
+    .history-fade {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      background: linear-gradient(90deg, rgba(239,239,239,0.00) 0%, #efefef 73.5%);
+      pointer-events: none;
+    }
+
+    /* 3.5 底部区域 */
+    .sidebar-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 14px; /* gap-3.5 */
+      padding: 8px 0;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    /* 分隔线 */
+    .sidebar-divider {
+      width: 192px; /* w-48 */
+      height: 0px;
+      border: 1px solid #e4e4e4;
+    }
+
+    /* 用户信息栏 */
+    .user-bar {
+      width: 200px;
+      height: 40px; /* h-10 */
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .user-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px; /* 原站 gap-3 */
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid #B7B8B9;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #c8c8c8;
+    }
+
+    .user-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .user-name {
+      color: #3F3F3F;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    .user-phone {
+      color: #9E9E9E;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .user-arrow {
+      flex-shrink: 0;
+      color: #9e9e9e;
+    }
+
+    .user-arrow svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    /* 底部按钮 */
+    .sidebar-action-btn {
+      height: 32px;       /* h-8 */
+      padding: 8px;       /* p-2 */
+      background: #e4e4e4; /* bg-neutral-200 */
+      border-radius: 8px;  /* rounded-lg */
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;           /* gap-1.5 */
+      cursor: pointer;
+      transition: background-color 0.2s;
+      border: none;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .sidebar-action-btn:hover {
+      background: #fafafa;
+    }
+
+    .sidebar-action-btn .btn-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-action-btn .btn-icon svg {
+      width: 16px;
+      height: 16px;
+      color: #3667E1;
+      display: block;
+    }
+
+    .sidebar-action-btn .btn-label {
+      color: #52525b;    /* zinc-600 */
+      font-size: 12px;   /* text-xs */
+      font-weight: 500;  /* font-medium */
+      line-height: 1;
+    }
+
+    /* 微信/客服按钮 — 与手机App按钮完全相同样式 */
+    .sidebar-secondary-btn {
+      height: 32px;
+      padding: 8px;
+      background: #e4e4e4;
+      border-radius: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      border: none;
+      width: 100%;
+      font-family: inherit;
+    }
+
+    .sidebar-secondary-btn:hover {
+      background: #fafafa;
+    }
+
+    .sidebar-secondary-btn .btn-icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-secondary-btn .btn-icon svg {
+      width: 16px;
+      height: 16px;
+      color: #9e9e9e;
+      display: block;
+    }
+
+    .sidebar-secondary-btn .btn-label {
+      color: #52525b;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    /* ===== 右侧内容区 ===== */
+    .content-area {
+      flex: 1;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 8px;
+      position: static;
+      box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.05);
+      overflow: visible;
+    }
+
+    .content-overflow-wrapper {
+      overflow: hidden;
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      position: relative;
+    }
+
+    .content-scroll {
+      overflow-y: auto;
+      width: 100%;
+      height: 100%;
+    }
+
+    .home {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 48px;
+      margin-bottom: -80px;
+      background: linear-gradient(rgb(254, 254, 254), rgb(244, 244, 244));
+    }
+
+    /* --- 顶部区域：Logo + 标语 + 上传框 --- */
+    .home-top {
+      margin-top: 120px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .tagline-container {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      width: 768px;
+      height: 103px;
+      margin: -31px 0 45px;
+    }
+
+    .icon-container {
+      width: 150px;
+      height: 100px;
+    }
+
+    .tagline-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #6d6d6d;
+    }
+
+    .tagline-logo {
+      font-size: 85px;
+      line-height: 0;
+      color: #6d6d6d;
+      width: 85px;
+      height: 85px;
+    }
+
+    .tagline-logo svg {
+      width: 1em;
+      height: 1em;
+    }
+
+    .tagline-text {
+      font-size: 18px;
+      font-weight: 400;
+      color: #8f959e;
+      line-height: 28px;
+      letter-spacing: 3.6px;
+      margin-left: 4px;
+      margin-top: -10px;
+    }
+
+    /* --- 上传框 --- */
+    .upload-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      width: 58.33%; /* 7/12 */
+      padding: 24px;
+      background: #F5F5F5;
+      border-radius: 20px;
+      position: relative;
+    }
+
+    .upload-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+    }
+
+    /* URL 输入框 */
+    .url-input-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .url-input {
+      display: flex;
+      flex-direction: row;
+      gap: 10px;
+      width: 100%;
+      max-height: 94px;
+      padding: 12px 12px 12px 20px;
+      border-radius: 16px;
+      border: 1px solid rgba(209, 213, 219, 0.3);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .url-link-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      margin-right: 4px;
+    }
+
+    .url-link-icon svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .url-input-text {
+      flex: 1;
+      position: relative;
+    }
+
+    .url-placeholder {
+      display: flex;
+      align-items: center;
+      height: 100%;
+      font-size: 14px;
+      font-weight: 400;
+      color: #b7b8b9;
+      line-height: 20px;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .url-placeholder .shortcut {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 4px;
+      background: #ececec;
+      border-radius: 4px;
+      font-size: 12px;
+      color: #999;
+      margin: 0 2px;
+      line-height: 1;
+    }
+
+    .url-placeholder .url-hint {
+      font-size: 14px;
+      color: #b7b8b9;
+      margin-left: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 文件上传区 */
+    .file-upload-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .file-upload-zone {
+      cursor: pointer;
+      width: 100%;
+      padding: 20px 8px;
+      border-radius: 16px;
+      border: 1px dashed #D0D3D6;
+      background: rgba(255, 255, 255, 0.5);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .file-upload-zone:hover {
+      border-color: #a0a3a6;
+    }
+
+    .upload-icon-img {
+      width: 138px;
+      height: 135px;
+    }
+
+    .upload-text-primary {
+      font-size: 14px;
+      font-weight: 700;
+      color: #7a7b7b;
+      margin-top: 14px;
+      margin-bottom: 4px;
+    }
+
+    .upload-text-secondary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 400;
+      color: #9e9e9e;
+    }
+
+    /* 底部工具栏 */
+    .upload-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      height: 40px;
+    }
+
+    .toggle-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggle-switch {
+      width: 28px;
+      height: 16px;
+      background: #2d2d2d;
+      border-radius: 100px;
+      position: relative;
+      cursor: pointer;
+      border: none;
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: #fff;
+      border-radius: 50%;
+      top: 2px;
+      right: 2px;
+      transition: transform 0.2s;
+    }
+
+    .toggle-label {
+      display: flex;
+      gap: 4px;
+      font-size: 14px;
+    }
+
+    .toggle-label strong {
+      font-weight: 700;
+      color: #7a7b7b;
+    }
+
+    .toggle-label .info-icon {
+      font-size: 16px;
+      color: #7a7b7b;
+    }
+
+    .read-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      height: 40px;
+      background: #d4d4d4;
+      border: none;
+      border-radius: 1000px;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 400;
+      cursor: not-allowed;
+      font-family: inherit;
+    }
+
+    .read-btn strong {
+      font-weight: 700;
+      color: #ffffff;
+      font-size: 14px;
+    }
+
+    .channel-header-left {
+      display: flex;
+      align-items: center;
+    }
+
+    .channel-header-left img {
+      display: inline-block;
+      margin-right: 8px;
+      width: 24px;
+      height: 24px;
+    }
+
+    /* --- 推荐内容区 --- */
+    .channel-section {
+      width: 880px;
+    }
+
+    .channel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 16px;
+      font-weight: 400;
+      color: #7a7b7b;
+      line-height: 24px;
+      letter-spacing: 0.8px;
+      margin-bottom: 16px;
+      margin-top: 28px;
+    }
+
+    .channel-header .refresh-btn {
+      font-size: 14px;
+      font-weight: 700;
+      color: #7a7b7b;
+      cursor: pointer;
+      line-height: 20px;
+    }
+
+    .guide-container {
+      display: flex;
+      flex-direction: row;
+      gap: 16px;
+      width: 100%;
+      flex-wrap: wrap;
+    }
+
+    .guide-card {
+      border-radius: 24px;
+      padding: 24px 20px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .guide-card-single {
+      flex: 1 1 calc(33.33% - 11px);
+      height: 252px;
+      background: linear-gradient(278deg, #ecf5ff 0.36%, #f6f9ff 98.4%);
+    }
+
+    .guide-card-multi {
+      flex: 1 1 calc(33.33% - 11px);
+      height: 252px;
+      background: linear-gradient(96deg, #fff7f6 1.28%, #ffece9 99.71%);
+    }
+
+    .guide-card-subscribe {
+      flex: 1 1 calc(33.33% - 11px);
+      height: 252px;
+      border-radius: 16px;
+      background: linear-gradient(270deg, #e9dfff 0%, #f3eeff 100%);
+      padding: 0;
+    }
+
+    /* 卡片标题行 */
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0;
+    }
+
+    .card-emoji {
+      font-size: 24px;
+      line-height: 24px;
+      margin-right: 8px;
+      display: inline-block;
+    }
+
+    .single-gradient-text {
+      font-size: 16px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #3b76ec, #78a5ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .multi-gradient-text {
+      font-size: 16px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #ca6150, #f3998a);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subscribe-gradient-text {
+      font-size: 16px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #875cff, #bba3ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* 卡片1 列表项 (link style) */
+    .card-link {
+      display: flex;
+      align-items: center;
+      padding: 11px;
+      margin-bottom: 4px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(2px);
+      height: 52px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .card-link-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 10px;
+      flex-shrink: 0;
+      color: #fff;
+    }
+
+    .card-link-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .card-link-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: #2d2d2d;
+      line-height: 18px;
+      letter-spacing: 0.4px;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      align-self: center;
+    }
+
+    /* 卡片2 内容区 */
+    .multi-content {
+      margin-top: 16px;
+      border-radius: 12px;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(2px);
+      height: 161px;
+    }
+
+    .multi-content-header {
+      display: flex;
+      align-items: center;
+    }
+
+    .multi-icon-stack {
+      position: relative;
+      width: 30px;
+      height: 30px;
+      margin-right: 16px;
+      flex-shrink: 0;
+    }
+
+    .multi-icon-bg {
+      position: absolute;
+      top: 0;
+      left: 8px;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(318deg, rgba(196,48,46,0.2) -3.58%, rgba(255,92,90,0.2) 89.83%);
+    }
+
+    .multi-icon-fg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: linear-gradient(318deg, #c4302e -3.58%, #ff5c5a 89.83%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .multi-content-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #2d2d2d;
+      line-height: 18px;
+      letter-spacing: 0.4px;
+      align-self: center;
+    }
+
+    .multi-content-title .count {
+      color: #e80000;
+      display: inline-block;
+      margin: 0 4px;
+    }
+
+    .multi-theme-list {
+      margin-left: 18px;
+      border-left: 2px solid #e5e7eb;
+      margin-top: 10px;
+    }
+
+    .multi-theme-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 17px;
+      font-size: 14px;
+      color: #2d2d2d;
+      padding-left: 12px;
+    }
+
+    .multi-theme-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+
+    /* 卡片3 订阅 - 竖向列表 */
+    .subscribe-grid {
+      display: block;
+      overflow: hidden;
+      height: 178px;
+    }
+
+    .subscribe-card {
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.6);
+      border-radius: 12px;
+      border: 1px solid #eaeaea;
+      backdrop-filter: blur(2px);
+      height: 82px;
+      display: inline-flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      margin-bottom: 12px;
+    }
+
+    .subscribe-card-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .subscribe-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .subscribe-card-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .subscribe-card-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 1px solid #eaeaea;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .subscribe-card-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: #2d2d2d;
+      line-height: 24px;
+    }
+
+    .subscribe-card-btn {
+      font-size: 14px;
+      color: #2d2d2d;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .subscribe-card-desc {
+      font-size: 12px;
+      font-weight: 400;
+      color: #9e9e9e;
+      line-height: 18px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* --- 底部 --- */
+    .home-footer {
+      font-size: 12px;
+      font-weight: 400;
+      color: #aaaaaa;
+      margin-bottom: 56px;
+    }
+
+    .content-bottom-fade {
+      width: 100%;
+      height: 80px;
+      position: sticky;
+      bottom: 0;
+      background: linear-gradient(0deg, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
+      border-radius: 0 0 8px 8px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-background">
+    <div class="dashboard-layout">
+
+      <!-- ===== 左侧边栏 ===== -->
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <!-- 3.3 导航区（含Logo） -->
+          <div class="nav-groups">
+            <!-- Logo 行 -->
+            <div class="logo-row">
+              <a class="logo-link">
+                <img class="logo-img" src="https://deeplang-frontend.oss-cn-zhangjiakou.aliyuncs.com/shenyan-dayi/logos/logo-color.png" alt="logo">
+                <img class="logo-text-img" src="https://deeplang-frontend.oss-cn-zhangjiakou.aliyuncs.com/shenyan-lingowhale/logo-text-side.svg" alt="语鲸">
+              </a>
+            </div>
+
+            <div class="nav-group-spaced">
+              <!-- 新阅读 (active) -->
+              <a class="nav-link active">
+                <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></span>
+                <span>新阅读</span>
+              </a>
+
+              <!-- 订阅 -->
+              <a class="nav-link">
+                <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg></span>
+                <span>订阅</span>
+              </a>
+
+              <!-- 我的收藏与上传 -->
+              <a class="nav-link">
+                <span class="nav-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+                <span>我的收藏与上传</span>
+              </a>
+
+              <!-- 3.4 历史记录 -->
+              <div class="history-header">
+                <span class="history-header-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+                <span>最近阅读</span>
+              </div>
+              <div class="history-list">
+                <div class="timeline-bar"></div>
+                <div class="history-item">油价暴涨，央行加息？市场的应...</div>
+                <div class="history-item">深度 | Sam Altman对话硅谷著...</div>
+                <div class="history-item">群论核心定理详解：从正规子群...</div>
+                <div class="history-item">OpenClaw工具榜单出炉</div>
+                <div class="history-item">【PRO】短信、push推送访谈记...</div>
+                <div class="history-fade"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3.5 底部区域 -->
+        <div class="sidebar-bottom">
+          <div class="user-bar">
+            <div class="user-bar-left">
+              <div class="user-avatar"></div>
+              <div class="user-info">
+                <div class="user-name">wait</div>
+                <div class="user-phone">155****1407</div>
+              </div>
+            </div>
+            <span class="user-arrow"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></span>
+          </div>
+          <div class="sidebar-divider"></div>
+          <button class="sidebar-action-btn">
+            <span class="btn-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+            <span class="btn-label">手机 App</span>
+          </button>
+          <button class="sidebar-secondary-btn">
+            <span class="btn-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+            <span class="btn-label">添加微信阅读小助手</span>
+          </button>
+          <button class="sidebar-secondary-btn">
+            <span class="btn-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+            <span class="btn-label">添加客服，反馈问题</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- 右侧内容区 -->
+      <main class="content-area">
+        <div class="content-overflow-wrapper">
+          <div class="content-scroll">
+            <div class="home">
+              <!-- 顶部：标语 + 上传框 -->
+              <div class="home-top">
+                <div class="tagline-container">
+                  <div class="icon-container"></div>
+                  <div class="tagline-center">
+                    <span class="tagline-logo"><svg width="1em" height="1em" viewBox="0 0 94 30" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M8.59338 24.7547V14.292C8.58721 13.7075 8.63207 13.1236 8.72748 12.5464C9.24524 11.3001 9.04037 11.0235 9.04037 11.0235C8.23206 9.53292 6.32118 8.97261 5.82949 8.86845C5.7559 8.85028 5.67801 8.85792 5.60972 8.89L4.6189 9.38566C4.50342 9.43954 4.32463 9.50778 4.21661 9.54729C3.74214 9.72812 3.23682 9.82191 2.72664 9.82385C2.3169 9.82385 1.89598 9.82385 1.46017 9.78434C1.30372 9.78434 1.14355 9.75561 0.987103 9.73047L0 9.55447L0.20487 11.0271C0.226827 11.1832 0.299624 11.3285 0.412763 11.4421C0.525902 11.5557 0.673537 11.6317 0.834381 11.6592C1.08197 11.6853 1.33177 11.6853 1.57936 11.6592C1.88481 11.6592 2.19398 11.6197 2.50314 11.5874C2.96131 11.5371 3.47907 11.4904 4.06388 11.4401V25.5664C4.05196 26.0602 3.84863 26.5318 3.49397 26.8882C2.94268 27.3263 4.61145 29.9734 4.61145 29.9734C6.11748 29.615 7.51355 28.9164 8.6845 27.9353C9.85545 26.9542 10.7677 25.7188 11.3461 24.3308L11.253 23.1599C10.8209 23.4724 9.25269 24.5859 8.59338 24.7547Z" fill="currentColor"></path><path d="M4.86102 4.22794C4.90944 4.41112 4.94296 4.58711 4.97276 4.78825C5.07334 5.44194 5.55758 7.44972 7.6696 6.94329C7.6696 6.94329 8.53006 6.88223 9.68106 5.60357C9.88064 5.38125 10.0171 5.11288 10.0772 4.8246C10.1372 4.53632 10.1188 4.23795 10.0237 3.95856C9.691 3.13065 9.17635 2.382 8.51516 1.76401C8.51516 1.76401 7.18164 0.34169 4.38795 0.15492C4.31915 0.15181 4.25044 0.162672 4.18627 0.186803C4.1221 0.210934 4.06391 0.247795 4.01546 0.294997L3.78451 0.524868C3.71359 0.59459 3.66634 0.683468 3.64904 0.779698C3.63174 0.875928 3.64521 0.974955 3.68767 1.06363C4.1789 2.08135 4.57168 3.14061 4.86102 4.22794Z" fill="currentColor"></path><path d="M32.295 14.2058L30.4326 13.254C30.3888 13.2283 30.3385 13.2147 30.2873 13.2147C30.236 13.2147 30.1858 13.2283 30.142 13.254C29.7954 13.467 29.4192 13.6315 29.0245 13.7424C28.8547 13.7886 28.6817 13.8234 28.5068 13.8466L28.7079 10.5278C28.7212 10.2739 28.7573 10.0215 28.816 9.77357C28.8774 9.52933 28.9558 9.28934 29.0506 9.05522L29.3672 8.07827C29.4783 7.7447 29.4646 7.38413 29.3285 7.05929C29.1924 6.73446 28.9425 6.46591 28.6223 6.30037C27.673 5.83946 26.6486 5.53937 25.5939 5.41321C25.5583 5.40897 25.5223 5.41155 25.4878 5.42079C25.4532 5.43004 25.4209 5.44577 25.3928 5.46709L24.3572 6.21057H20.7217L21.0942 2.70864H30.7529C30.8123 2.70855 30.8701 2.69048 30.9182 2.65696C30.9664 2.62344 31.0024 2.57618 31.0211 2.52187V2.4644C31.0972 2.21993 31.0827 1.95754 30.9801 1.72226C30.8774 1.48698 30.6931 1.29348 30.4586 1.17497L28.5962 0.223163C28.5524 0.197469 28.5022 0.183878 28.4509 0.183878C28.3997 0.183878 28.3494 0.197469 28.3056 0.223163C27.961 0.440908 27.586 0.610222 27.1919 0.726005C26.7131 0.846785 26.2191 0.902397 25.7243 0.891224H14.7693C14.2106 0.891224 13.581 0.891224 12.8845 0.837348C12.3884 0.831349 11.8951 0.763747 11.4169 0.636211C11.3862 1.1986 11.471 1.76129 11.6664 2.292C11.7527 2.43381 11.8792 2.54898 12.0309 2.62404C12.1826 2.6991 12.3534 2.73093 12.5232 2.71582H16.4455L16.073 6.21776H15.328C15.0487 6.21776 14.7395 6.21776 14.3968 6.1998C14.0541 6.18184 13.7226 6.16747 13.406 6.14592C13.0894 6.12437 12.8025 6.08846 12.5492 6.05254C12.3355 6.02588 12.1247 5.98019 11.9197 5.91605C11.8838 6.40025 11.9694 6.88567 12.1693 7.33119C12.2622 7.47525 12.3954 7.5911 12.5535 7.66544C12.7117 7.73977 12.8884 7.76958 13.0633 7.75142H15.8979L15.2126 13.922H14.7693C14.2106 13.922 12.6684 13.9041 11.9682 13.8681C11.4728 13.8584 10.9808 13.7872 10.5043 13.6562C10.4746 14.2183 10.5581 14.7806 10.7501 15.312C10.8364 15.4538 10.9628 15.569 11.1146 15.6441C11.2663 15.7191 11.437 15.7509 11.6068 15.7358H32.5744C32.6347 15.7353 32.6932 15.7161 32.7415 15.6813C32.7897 15.6464 32.8251 15.5975 32.8426 15.5419V15.4844C32.9156 15.243 32.9012 14.9848 32.8017 14.7524C32.7021 14.5199 32.5234 14.3271 32.295 14.2058ZM19.8613 13.922L20.5504 7.75142H24.5546L24.0294 13.922H19.8613Z" fill="currentColor"></path><path d="M29.1288 18.0453C28.254 17.8 27.3553 17.6423 26.4469 17.5748C26.3837 17.5719 26.3212 17.5882 26.2681 17.6215C26.1638 17.6933 26.0036 17.7975 25.9478 17.8298C25.2363 18.2334 24.4265 18.4478 23.6011 18.4512H17.1719C16.7084 18.1946 16.2192 17.984 15.7117 17.8226C15.0374 17.5944 14.3291 17.4731 13.6146 17.4635C12.9851 17.4635 12.6237 17.503 12.4226 17.6933C11.9495 18.1387 12.1954 19.209 12.214 19.755C12.255 20.8864 12.255 22.0214 12.214 23.1528C12.1507 24.8768 12.0389 26.6044 11.8974 28.3248C11.8974 28.3608 11.8974 28.3967 11.8974 28.4326C11.8738 28.6309 11.8948 28.8317 11.9591 29.0214C12.0234 29.211 12.1294 29.3851 12.2699 29.5317C12.6689 29.8591 13.185 30.0229 13.7077 29.9878C14.5617 30.0309 15.4118 29.8484 16.1661 29.4598C16.3337 29.3833 16.472 29.2575 16.561 29.1007C16.6261 28.9139 16.6637 28.7192 16.6727 28.5224V28.4649H25.3294C25.3032 28.66 25.3231 28.8582 25.3876 29.0448C25.4521 29.2314 25.5596 29.4016 25.7019 29.5424C26.0693 29.8537 26.5467 30.017 27.0354 29.9986H28.5254C28.7708 30.0006 29.0141 29.9541 29.2402 29.8621C29.4664 29.7701 29.6706 29.6344 29.8403 29.4634C30.0431 29.2586 30.1542 28.9851 30.1495 28.702V21.2384C30.1468 21.0043 30.1706 20.7707 30.2202 20.5416C30.2202 20.4626 30.2612 20.3871 30.2836 20.3117C30.3059 20.2363 30.4028 20.0603 30.4363 19.931C30.4722 19.7754 30.4897 19.6163 30.4884 19.4569C30.4959 18.6846 29.8366 18.25 29.1288 18.0453ZM25.6051 21.1162C25.6051 21.9304 25.5939 22.7613 25.5715 23.6089C25.5492 24.4566 25.5206 25.2946 25.4859 26.1231L25.4635 26.5864C25.272 26.6105 25.0793 26.6236 24.8862 26.626H16.6913V20.2758H25.6051V21.1162Z" fill="currentColor"></path><path d="M37.5844 26.3027C37.7222 26.8935 37.9167 27.4707 38.1655 28.0267C38.3844 28.5055 38.7689 28.8961 39.2533 29.1319C39.7376 29.3677 40.2919 29.4341 40.8214 29.3198C43.291 28.7954 47.8987 27.6855 50.4875 26.5864C50.8011 26.4537 51.0807 26.2562 51.3066 26.008C51.5325 25.7598 51.6992 25.4668 51.795 25.1498C51.8612 24.9391 51.9122 24.7243 51.9477 24.5068C47.2358 25.5752 42.4231 26.177 37.5844 26.3027ZM38.5007 8.98698C38.5199 9.16118 38.5298 9.3362 38.5305 9.51137V21.4287C38.5373 21.8369 38.4468 22.2412 38.2661 22.6104C38.2422 22.6503 38.2296 22.6955 38.2296 22.7415C38.2296 22.7875 38.2422 22.8327 38.2661 22.8726C38.4667 23.2134 38.7177 23.5244 39.011 23.7957C39.2967 24.0809 39.6635 24.2783 40.0652 24.3632C40.2251 24.3955 40.39 24.3967 40.5504 24.3666C40.7107 24.3366 40.8632 24.276 40.9989 24.1883C41.1346 24.1006 41.2507 23.9877 41.3405 23.8561C41.4303 23.7245 41.4919 23.577 41.5216 23.4221L41.6073 22.9444V22.9229H48.5059C48.582 23.0747 48.6981 23.2046 48.8425 23.2998C48.987 23.3949 49.1547 23.452 49.3291 23.4652L50.2901 23.5299C50.4334 23.5393 50.5771 23.5201 50.7124 23.4736C50.8477 23.4271 50.9716 23.3542 51.0764 23.2595C51.1812 23.1649 51.2647 23.0504 51.3217 22.9233C51.3787 22.7962 51.4079 22.6591 51.4076 22.5206V11.2785C51.4055 11.0542 51.428 10.8302 51.4746 10.6104C51.49 10.536 51.5112 10.4628 51.5379 10.3913C51.6832 9.95675 51.795 9.63349 51.5789 9.20608C51.3756 8.77268 51.0582 8.39813 50.6583 8.11963C50.2584 7.84113 49.7899 7.66838 49.2993 7.61853H49.2769C49.222 7.62709 49.1683 7.64155 49.1167 7.66163L49.0646 7.68318C48.7671 7.84813 48.4509 7.9795 48.1222 8.07468L47.9359 8.11419H47.3437C49.7835 6.64158 50.5695 5.36293 50.8228 4.73078C50.8736 4.60292 50.8934 4.46551 50.8804 4.32913C50.8675 4.19275 50.8223 4.06105 50.7483 3.94419C50.4819 3.52601 50.1185 3.17315 49.6867 2.91337C49.4461 2.77286 49.1884 2.66185 48.9193 2.58293C48.7948 2.52369 48.6578 2.49288 48.5189 2.49288C48.38 2.49288 48.243 2.52369 48.1185 2.58293C47.6715 2.90618 46.9079 2.88823 46.4199 2.899H45.1572L45.254 2.7266C45.3298 2.59025 45.3756 2.44028 45.3885 2.28608C45.4014 2.13189 45.3812 1.97677 45.3291 1.83046C45.277 1.68414 45.1942 1.54976 45.0858 1.43574C44.9773 1.32171 44.8457 1.23049 44.699 1.16779C44.2696 1.02058 43.8205 0.933488 43.3655 0.909183C42.8961 0.858899 42.4268 0.81939 41.9575 0.772697C41.8963 0.767963 41.8352 0.783058 41.7839 0.81559C41.7326 0.848121 41.6941 0.896228 41.6744 0.952284C40.4787 4.40753 37.577 8.47336 37.0629 9.16297C37.0564 9.17301 37.0528 9.1845 37.0523 9.19632C37.0518 9.20813 37.0545 9.21986 37.0602 9.23037C37.0658 9.24087 37.0742 9.24978 37.0844 9.25622C37.0947 9.26267 37.1066 9.26643 37.1188 9.26714H37.5509C37.8097 9.26945 38.0652 9.21154 38.2959 9.09832L38.5007 8.98698ZM43.6746 21.1486H41.611V16.3285H43.6746V21.1486ZM43.6746 14.5542H41.611V9.88491H43.6746V14.5542ZM48.4239 21.1486H46.2448V16.3285H48.4239V21.1486ZM48.4239 9.89569V14.5649H46.2486V9.89569H48.4239ZM43.0489 5.90887C43.4356 5.51573 43.7917 5.09555 44.1142 4.65176H47.0271C46.7291 5.89091 44.6692 7.83763 44.3712 8.11778H41.4844C41.2199 7.95975 41.0188 7.82685 40.7953 7.69037C41.6127 7.18645 42.3632 6.58819 43.0302 5.90887H43.0489ZM67.462 4.113L65.6703 3.20071C65.6282 3.17596 65.5799 3.16286 65.5306 3.16286C65.4813 3.16286 65.433 3.17596 65.3909 3.20071C65.0622 3.40487 64.7047 3.56213 64.3293 3.66763C63.8702 3.78517 63.3962 3.83959 62.9213 3.82926H61.4984L61.7107 3.64249C61.8411 3.52051 61.9426 3.37268 62.008 3.2092C62.0734 3.04572 62.1012 2.8705 62.0896 2.69564C62.0779 2.52078 62.0269 2.35045 61.9403 2.19642C61.8537 2.04239 61.7334 1.90834 61.5878 1.80352C60.483 1.04989 59.2694 0.456907 57.9858 0.0435763C57.7938 -0.0212218 57.5835 -0.013522 57.3972 0.0651266L56.9167 0.273447C56.9042 0.278823 56.893 0.286598 56.8838 0.296295C56.8745 0.305992 56.8674 0.317408 56.8628 0.329846C56.8583 0.342284 56.8565 0.355482 56.8574 0.368634C56.8583 0.381787 56.862 0.394617 56.8683 0.406341C57.4205 1.50076 57.844 2.65127 58.131 3.83644H55.0654C54.529 3.83644 53.9256 3.81848 53.2551 3.78257C52.7808 3.77954 52.3089 3.71798 51.8508 3.59939C51.8228 4.13936 51.9025 4.67949 52.0855 5.19052C52.1699 5.32113 52.29 5.42677 52.4326 5.49584C52.5752 5.56491 52.7348 5.59473 52.8938 5.58202H67.6966C67.7542 5.58212 67.8102 5.56437 67.8565 5.53138C67.9028 5.49839 67.9369 5.45193 67.9536 5.39884V5.34497C68.0251 5.11317 68.0137 4.86491 67.9211 4.64015C67.8286 4.41539 67.6603 4.22719 67.4433 4.10582L67.462 4.113ZM61.6846 16.1022H63.0852C63.0646 16.2521 63.0794 16.4046 63.1284 16.5482C63.1775 16.6919 63.2594 16.823 63.3683 16.9319C63.6542 17.1755 64.0262 17.3041 64.4075 17.2911H65.5585C65.7493 17.2953 65.9389 17.2618 66.1158 17.1926C66.2926 17.1234 66.4528 17.02 66.5866 16.8888C66.7438 16.7289 66.8306 16.5165 66.8287 16.2961V10.4919C66.8276 10.3099 66.8451 10.1283 66.8809 9.94956C66.8943 9.88987 66.9117 9.83109 66.933 9.77357C66.9665 9.673 67.0224 9.57602 67.0485 9.47546C67.0757 9.35746 67.0907 9.23714 67.0932 9.11628C67.0932 8.5021 66.5903 8.17525 66.039 8.01362C65.3518 7.82596 64.6467 7.70563 63.9345 7.65445C63.8851 7.65145 63.8363 7.66545 63.7966 7.69396L63.5471 7.85199C62.9958 8.16807 61.6362 8.32969 60.9918 8.33688H56.7342C56.3741 8.13652 55.9933 7.97281 55.5981 7.8484C55.0747 7.66512 54.5234 7.56681 53.9666 7.55747C53.4749 7.55747 53.1918 7.58621 53.0354 7.73706C52.6629 8.09623 52.8603 8.91515 52.8752 9.34256C52.905 10.2225 52.905 11.1061 52.8752 11.9861C52.8268 13.3294 52.7374 14.6763 52.6293 16.016C52.6293 16.0411 52.6293 16.0699 52.6293 16.0986C52.61 16.2523 52.6254 16.4083 52.6742 16.5558C52.7231 16.7033 52.8043 16.8389 52.9124 16.9534C53.2214 17.2103 53.6229 17.3394 54.0299 17.3126C54.6987 17.3433 55.3635 17.1967 55.952 16.8888C56.0823 16.8277 56.1893 16.7284 56.2574 16.605C56.3081 16.4601 56.3369 16.3089 56.3431 16.1561C56.3446 16.1405 56.3446 16.1249 56.3431 16.1094H57.9783V26.1123C57.8591 26.687 57.1924 26.6367 56.805 26.6188C56.4995 26.6188 55.6093 26.4212 55.2219 26.3422C55.1711 26.3319 55.1183 26.3392 55.0726 26.3629C55.0269 26.3866 54.9914 26.425 54.9723 26.4715L54.8494 26.7768C54.8358 26.8049 54.8287 26.8356 54.8287 26.8666C54.8287 26.8976 54.8358 26.9283 54.8494 26.9564C55.803 28.5368 57.5984 29.4167 58.3247 29.722C58.5222 29.8049 58.7352 29.8477 58.9505 29.8477H59.5987C59.7686 29.8504 59.9377 29.8237 60.0978 29.7687C61.6809 29.2228 61.6623 27.136 61.6623 27.136L61.6846 16.1022ZM56.3654 9.74483H63.3012V10.3985C63.3012 11.0307 63.3012 11.6808 63.2751 12.3381C63.2491 12.9953 63.2342 13.649 63.2081 14.292C63.2081 14.4141 63.2081 14.5326 63.1895 14.6511C63.0405 14.6679 62.8915 14.6787 62.7425 14.6835H56.3654V9.74483ZM57.1812 19.1264C56.4697 18.4081 54.0858 18.4081 53.5643 18.4081C53.5517 18.4085 53.5394 18.4114 53.528 18.4166C53.5166 18.4218 53.5065 18.4291 53.4981 18.4382C53.4898 18.4472 53.4834 18.4578 53.4794 18.4693C53.4754 18.4808 53.4739 18.493 53.4749 18.5051C53.8697 22.2871 51.6534 28.0626 51.6534 28.0626L52.0259 28.0016C52.2188 27.9741 52.4054 27.9145 52.5772 27.8256C55.1958 26.4931 57.9522 19.9022 57.1812 19.1444V19.1264ZM63.1969 18.6415C63.1011 18.568 62.9944 18.5086 62.8803 18.4656C62.7601 18.4226 62.628 18.4226 62.5078 18.4656H62.4482C62.4303 18.4713 62.4154 18.4834 62.4064 18.4994C62.3974 18.5154 62.395 18.5341 62.3998 18.5518C62.5674 19.148 63.8264 23.7238 64.2623 27.0821C64.2901 27.2651 64.3663 27.4381 64.4836 27.5845C64.6009 27.7309 64.7553 27.8457 64.9319 27.9178C65.1085 27.99 65.3015 28.0171 65.4921 27.9966C65.6827 27.976 65.8647 27.9085 66.0204 27.8005C66.6611 27.3407 67.5104 26.6475 67.6072 25.8861C67.7413 25.0205 66.6499 21.303 63.1969 18.6595V18.6415Z" fill="currentColor"></path><rect x="72" width="22.0004" height="10" rx="5" fill="currentColor"></rect><path d="M88.611 2.85742H89.2148L91.0006 7.14142H90.435L89.952 5.94142H87.8675L87.3845 7.14142H86.8252L88.611 2.85742ZM88.0327 5.52742H89.7867L88.9288 3.38542H88.9034L88.0327 5.52742Z" fill="white"></path><path d="M82.998 2.85742H86.7158V3.28342H85.1143V7.14142H84.5996V3.28342H82.998V2.85742Z" fill="white"></path><path d="M79.3008 2.85742H82.5165V3.28342H79.8219V4.71742H82.364V5.14342H79.8219V6.71542H82.6246V7.14142H79.3008V2.85742Z" fill="white"></path><path d="M75 2.85742H77.0273C77.4468 2.85742 77.7836 2.95342 78.0314 3.14542C78.2729 3.33742 78.3937 3.60142 78.3937 3.93742C78.3937 4.17742 78.3238 4.38742 78.1903 4.56142C78.0505 4.71742 77.8662 4.83142 77.6374 4.90342C77.9361 4.95142 78.1649 5.07142 78.3301 5.25142C78.4954 5.43142 78.5843 5.65942 78.5843 5.94742C78.5843 6.36742 78.4255 6.67942 78.1141 6.88342C77.8471 7.05142 77.4785 7.14142 77.0146 7.14142H75V2.85742ZM75.5211 3.27142V4.72942H76.9002C77.218 4.72942 77.4595 4.66342 77.6247 4.54342C77.7899 4.41742 77.8789 4.23142 77.8789 3.98542C77.8789 3.74542 77.7963 3.56542 77.6311 3.44542C77.4658 3.32542 77.2243 3.27142 76.9066 3.27142H75.5211ZM75.5211 5.13742V6.72742H76.9701C77.2879 6.72742 77.5357 6.66742 77.7264 6.55942C77.9488 6.42742 78.0632 6.21742 78.0632 5.94142C78.0632 5.66542 77.9615 5.46142 77.7709 5.32942C77.5866 5.19742 77.3197 5.13742 76.9701 5.13742H75.5211Z" fill="white"></path></svg></span>
+                    <p class="tagline-text">潜入信息深海，带洞见上岸</p>
+                  </div>
+                  <div class="icon-container"></div>
+                </div>
+
+                <div class="upload-box">
+                  <div class="upload-inner">
+                    <!-- URL 输入 -->
+                    <div class="url-input-wrapper">
+                      <div class="url-input">
+                        <div class="url-input-text">
+                          <div class="url-placeholder">
+                            <span class="url-link-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="#B7B8B9"><path d="M9.67075 13.1034C9.77616 13.2089 9.83537 13.3519 9.83537 13.5011C9.83537 13.6502 9.77616 13.7932 9.67075 13.8987L8.97184 14.6018C8.23273 15.3405 7.23046 15.7552 6.18552 15.7549C5.14058 15.7546 4.13858 15.3392 3.39993 14.6C2.66128 13.8609 2.2465 12.8587 2.24683 11.8137C2.24716 10.7688 2.66257 9.76678 3.40169 9.02813L5.09762 7.3322C5.80756 6.62169 6.76218 6.20935 7.76614 6.17955C8.7701 6.14975 9.7475 6.50474 10.4983 7.17188C10.5537 7.22101 10.5989 7.28056 10.6313 7.34714C10.6637 7.41373 10.6826 7.48604 10.6871 7.55995C10.6915 7.63386 10.6814 7.70792 10.6572 7.7779C10.633 7.84789 10.5953 7.91242 10.5461 7.96782C10.497 8.02322 10.4375 8.06841 10.3709 8.10079C10.3043 8.13318 10.232 8.15213 10.1581 8.15657C10.0842 8.16101 10.0101 8.15085 9.94012 8.12667C9.87014 8.10249 9.8056 8.06476 9.7502 8.01563C9.21394 7.53941 8.51601 7.28604 7.79913 7.30735C7.08225 7.32865 6.4006 7.62302 5.89356 8.13024L4.19762 9.82407C3.67007 10.3516 3.3737 11.0671 3.3737 11.8132C3.3737 12.5593 3.67007 13.2748 4.19762 13.8024C4.72518 14.3299 5.44069 14.6263 6.18676 14.6263C6.93284 14.6263 7.64835 14.3299 8.17591 13.8024L8.87481 13.1034C8.92705 13.0511 8.98909 13.0097 9.05738 12.9813C9.12566 12.953 9.19886 12.9385 9.27278 12.9385C9.3467 12.9385 9.4199 12.953 9.48818 12.9813C9.55647 13.0097 9.61851 13.0511 9.67075 13.1034ZM14.5982 3.40032C13.859 2.66276 12.8574 2.24854 11.8132 2.24854C10.7689 2.24854 9.76732 2.66276 9.02809 3.40032L8.32919 4.09993C8.22373 4.20548 8.16453 4.34859 8.16459 4.4978C8.16466 4.647 8.22399 4.79006 8.32954 4.89552C8.43509 5.00097 8.5782 5.06018 8.7274 5.06011C8.87661 5.06005 9.01967 5.00071 9.12512 4.89516L9.82403 4.19626C10.3516 3.66871 11.0671 3.37233 11.8132 3.37233C12.5592 3.37233 13.2748 3.66871 13.8023 4.19626C14.3299 4.72381 14.6262 5.43933 14.6262 6.1854C14.6262 6.93147 14.3299 7.64699 13.8023 8.17454L12.1064 9.87188C11.5991 10.3788 10.9173 10.6728 10.2004 10.6937C9.48351 10.7146 8.78573 10.4609 8.24973 9.98438C8.19433 9.93526 8.1298 9.89753 8.05981 9.87335C7.98983 9.84917 7.91577 9.839 7.84186 9.84344C7.6926 9.85241 7.553 9.92031 7.4538 10.0322C7.40467 10.0876 7.36694 10.1521 7.34276 10.2221C7.31858 10.2921 7.30842 10.3662 7.31286 10.4401C7.32182 10.5893 7.38972 10.7289 7.50161 10.8281C8.25226 11.4955 9.22956 11.8507 10.2335 11.8212C11.2375 11.7916 12.1922 11.3795 12.9023 10.6692L14.5982 8.97329C15.3362 8.23401 15.7507 7.2321 15.7507 6.18751C15.7507 5.14292 15.3362 4.14101 14.5982 3.40173V3.40032Z" fill="#B7B8B9"></path></svg></span>
+                            在此粘贴准备阅读的网页链接<span class="shortcut">⌘</span><span class="shortcut">v</span><span class="url-hint">（支持批量输入，可通过空格、逗号、换行符区隔）</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 文件上传区 -->
+                    <div class="file-upload-area">
+                      <div class="file-upload-zone">
+                        <img class="upload-icon-img" src="https://deeplang-frontend.oss-cn-zhangjiakou.aliyuncs.com/shenyan-lingowhale/Tabra3eQa3HU95FZJQkPj.png" alt="upload">
+                        <strong class="upload-text-primary">智能总结·点击或拖拽到此上传文件</strong>
+                        <div class="upload-text-secondary">可同时上传PDF、Word、PPT等文件<span style="font-size:16px;color:#9e9e9e;margin-left:2px;">ⓘ</span></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 底部工具栏 -->
+                  <div class="upload-toolbar">
+                    <div class="toggle-area">
+                      <button class="toggle-switch"></button>
+                      <div class="toggle-label">
+                        <strong>多文档总结</strong>
+                        <span class="info-icon">ⓘ</span>
+                      </div>
+                    </div>
+                    <button class="read-btn"><strong>开始高效阅读</strong><span style="display:flex;width:16px;height:16px;border:1px solid #fff;border-radius:3.5px;align-items:center;justify-content:center;"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg></span></button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 推荐内容区 -->
+              <div class="channel-section">
+                <div class="channel-header">
+                  <div class="channel-header-left">
+                    <img src="https://deeplang-frontend.oss-cn-zhangjiakou.aliyuncs.com/shenyan-dayi/logos/logo-color.png" alt="logo" width="24" height="24">
+                    欢迎来到语鲸，我们准备了一些内容，帮你更快熟悉
+                  </div>
+                  <strong class="refresh-btn">换一换<span style="display:inline-flex;align-items:center;margin-left:8px;font-size:16px;"><svg width="1em" height="1em" viewBox="0 0 32 32" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M2.99981 16.0001C3.00246 13.6139 3.95152 11.3263 5.63877 9.63903C7.32603 7.95178 9.61367 7.00271 11.9998 7.00007H25.5861L24.2923 5.70757C24.1047 5.51993 23.9993 5.26543 23.9993 5.00007C23.9993 4.7347 24.1047 4.48021 24.2923 4.29257C24.4799 4.10493 24.7344 3.99951 24.9998 3.99951C25.2652 3.99951 25.5197 4.10493 25.7073 4.29257L28.7073 7.29257C28.8003 7.38544 28.874 7.49573 28.9244 7.61713C28.9747 7.73853 29.0006 7.86865 29.0006 8.00007C29.0006 8.13148 28.9747 8.26161 28.9244 8.38301C28.874 8.50441 28.8003 8.6147 28.7073 8.70757L25.7073 11.7076C25.5197 11.8952 25.2652 12.0006 24.9998 12.0006C24.7344 12.0006 24.4799 11.8952 24.2923 11.7076C24.1047 11.5199 23.9993 11.2654 23.9993 11.0001C23.9993 10.7347 24.1047 10.4802 24.2923 10.2926L25.5861 9.00007H11.9998C10.1439 9.00205 8.36458 9.74019 7.05226 11.0525C5.73993 12.3648 5.0018 14.1442 4.99981 16.0001C4.99981 16.2653 4.89445 16.5196 4.70692 16.7072C4.51938 16.8947 4.26503 17.0001 3.99981 17.0001C3.73459 17.0001 3.48024 16.8947 3.2927 16.7072C3.10517 16.5196 2.99981 16.2653 2.99981 16.0001ZM27.9998 15.0001C27.7346 15.0001 27.4802 15.1054 27.2927 15.293C27.1052 15.4805 26.9998 15.7349 26.9998 16.0001C26.9978 17.856 26.2597 19.6353 24.9474 20.9476C23.635 22.2599 21.8557 22.9981 19.9998 23.0001H6.41356L7.70731 21.7076C7.80022 21.6147 7.87392 21.5044 7.9242 21.383C7.97449 21.2616 8.00037 21.1315 8.00037 21.0001C8.00037 20.8687 7.97449 20.7386 7.9242 20.6172C7.87392 20.4958 7.80022 20.3855 7.70731 20.2926C7.6144 20.1997 7.5041 20.126 7.38271 20.0757C7.26131 20.0254 7.13121 19.9995 6.99981 19.9995C6.86842 19.9995 6.73831 20.0254 6.61691 20.0757C6.49552 20.126 6.38522 20.1997 6.29231 20.2926L3.29231 23.2926C3.19933 23.3854 3.12557 23.4957 3.07525 23.6171C3.02493 23.7385 2.99902 23.8687 2.99902 24.0001C2.99902 24.1315 3.02493 24.2616 3.07525 24.383C3.12557 24.5044 3.19933 24.6147 3.29231 24.7076L6.29231 27.7076C6.38522 27.8005 6.49552 27.8742 6.61691 27.9245C6.73831 27.9747 6.86842 28.0006 6.99981 28.0006C7.13121 28.0006 7.26131 27.9747 7.38271 27.9245C7.5041 27.8742 7.6144 27.8005 7.70731 27.7076C7.80022 27.6147 7.87392 27.5044 7.9242 27.383C7.97449 27.2616 8.00037 27.1315 8.00037 27.0001C8.00037 26.8687 7.97449 26.7386 7.9242 26.6172C7.87392 26.4958 7.80022 26.3855 7.70731 26.2926L6.41356 25.0001H19.9998C22.3859 24.9974 24.6736 24.0484 26.3608 22.3611C28.0481 20.6739 28.9972 18.3862 28.9998 16.0001C28.9998 15.7349 28.8945 15.4805 28.7069 15.293C28.5194 15.1054 28.265 15.0001 27.9998 15.0001Z"/></svg></span></strong>
+                </div>
+                <div class="guide-container">
+                  <!-- 卡片1：单文档总结 -->
+                  <div class="guide-card guide-card-single">
+                    <div class="card-title-row">
+                      <span class="card-emoji">📖</span>
+                      <strong class="single-gradient-text">单文档总结，阅读十倍提效</strong>
+                    </div>
+                    <div style="margin-top: 16px;">
+                      <a class="card-link">
+                        <div class="card-link-icon" style="background: linear-gradient(318deg, #30a863 -3.58%, #3ee886 89.83%);">
+                          <svg viewBox="0 0 32 32" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M28.9734 23.4163C29.6787 21.9827 30.0302 20.4011 29.9986 18.8038C29.967 17.2065 29.5535 15.6401 28.793 14.2354C28.0326 12.8306 26.9469 11.6271 25.626 10.7247C24.3052 9.82229 22.7871 9.24714 21.1986 9.04834V14.6636H18.3314V9.04834C16.001 9.36498 13.8734 10.5268 12.3914 12.2954C10.9094 14.064 10.1806 16.3088 10.3543 18.5766L5.89859 15.7094C5.37259 15.3694 4.73659 15.2854 4.14659 15.4774C3.55559 15.6694 3.07559 16.1174 2.82359 16.6954C2.58859 17.2734 2.59459 17.9194 2.84059 18.4934C3.08659 19.0634 3.54959 19.5054 4.13459 19.7094L12.6266 23.2434C13.5906 24.8714 15.0826 26.1414 16.8506 26.8294C18.6186 27.5174 20.5626 27.5854 22.3726 27.0214C24.1826 26.4574 25.7566 25.2954 26.8286 23.7374C27.4606 22.8074 27.8206 21.7254 28.0466 20.6114" fill="currentColor"/></svg>
+                        </div>
+                        <strong class="card-link-text">清华大学：奋力开拓中国特色世界一流大学高质量发展新局面</strong>
+                      </a>
+                      <a class="card-link">
+                        <div class="card-link-icon" style="background: linear-gradient(318deg, #2d8cf0 -3.58%, #5ab8ff 89.83%);">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>
+                        </div>
+                        <strong class="card-link-text">美国芯片法案，最新进展</strong>
+                      </a>
+                      <a class="card-link">
+                        <div class="card-link-icon" style="background: linear-gradient(318deg, #e74c3c -3.58%, #ff7675 89.83%);">
+                          <svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="2" fill="currentColor"/><text x="12" y="16" fill="white" font-size="8" text-anchor="middle" font-weight="bold">PDF</text></svg>
+                        </div>
+                        <strong class="card-link-text">招商证券：通信行业数字经济"算力网络"系列17：OpenAI新模型o1发布，推理算力需求重估.pdf</strong>
+                      </a>
+                    </div>
+                  </div>
+
+                  <!-- 卡片2：多文档总结 -->
+                  <div class="guide-card guide-card-multi" style="position: relative;">
+                    <div class="card-title-row">
+                      <span class="card-emoji">🔬</span>
+                      <strong class="multi-gradient-text">多文档总结，洞察观点异同</strong>
+                    </div>
+                    <div class="multi-content">
+                      <div class="multi-content-header">
+                        <div class="multi-icon-stack">
+                          <div class="multi-icon-bg"></div>
+                          <div class="multi-icon-fg">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+                          </div>
+                        </div>
+                        <strong class="multi-content-title">SpaceX与马斯克，等<span class="count">3</span>篇文章</strong>
+                      </div>
+                      <div class="multi-theme-list">
+                        <div class="multi-theme-item"><span class="multi-theme-dot"></span>共同主题1：SpaceX</div>
+                        <div class="multi-theme-item"><span class="multi-theme-dot"></span>共同主题2：马斯克</div>
+                        <div class="multi-theme-item" style="color: #9e9e9e;"><span class="multi-theme-dot"></span>等更多共同提到的内容...</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- 卡片3：订阅 -->
+                  <div class="guide-card guide-card-subscribe">
+                    <div style="padding: 14px; height: 100%; overflow: hidden;">
+                      <div class="card-title-row" style="margin-bottom: 12px; height: 34px;">
+                        <span class="card-emoji">☕️</span>
+                        <strong class="subscribe-gradient-text">订阅专业信源，打造个人头条</strong>
+                      </div>
+                      <div class="subscribe-grid">
+                        <div class="subscribe-card">
+                          <div class="subscribe-card-inner">
+                            <div class="subscribe-card-top">
+                              <div class="subscribe-card-left">
+                                <div class="subscribe-card-icon"></div>
+                                <span class="subscribe-card-name">量子位</span>
+                              </div>
+                              <span class="subscribe-card-btn">订阅</span>
+                            </div>
+                            <div class="subscribe-card-desc">追踪人工智能新趋势，关注科技行业新突破</div>
+                          </div>
+                        </div>
+                        <div class="subscribe-card">
+                          <div class="subscribe-card-inner">
+                            <div class="subscribe-card-top">
+                              <div class="subscribe-card-left">
+                                <div class="subscribe-card-icon"></div>
+                                <span class="subscribe-card-name">远川研究所</span>
+                              </div>
+                              <span class="subscribe-card-btn">订阅</span>
+                            </div>
+                            <div class="subscribe-card-desc">刻画这个时代</div>
+                          </div>
+                        </div>
+                        <div class="subscribe-card">
+                          <div class="subscribe-card-inner">
+                            <div class="subscribe-card-top">
+                              <div class="subscribe-card-left">
+                                <div class="subscribe-card-icon"></div>
+                                <span class="subscribe-card-name">海外独角兽</span>
+                              </div>
+                              <span class="subscribe-card-btn">订阅</span>
+                            </div>
+                            <div class="subscribe-card-desc">研究科技大航海时代的伟大公司。</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 底部文字 -->
+              <div class="home-footer">内容由AI提供能力支持</div>
+            </div>
+
+            <!-- 底部渐变遮罩 -->
+            <div class="content-bottom-fade"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</body>
+</html>
